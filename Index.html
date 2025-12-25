@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Rotation Calendar - January to April 2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #1F4E78;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        /* Legend Section */
+        .legend {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .legend h3 {
+            color: #1F4E78;
+            margin-bottom: 15px;
+        }
+        
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .legend-section h4 {
+            font-size: 0.95em;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+        
+        .legend-color {
+            width: 30px;
+            height: 20px;
+            margin-right: 10px;
+            border-radius: 3px;
+            border: 1px solid #ddd;
+        }
+        
+        /* Addresses Section */
+        .addresses {
+            background: #e8eaf6;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .addresses h3 {
+            color: #3f51b5;
+            margin-bottom: 15px;
+        }
+        
+        .address-item {
+            margin-bottom: 8px;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+        
+        .address-item strong {
+            color: #1a237e;
+            display: block;
+            margin-top: 10px;
+        }
+        
+        /* Notes Section */
+        .notes {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .notes h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .notes ul {
+            list-style-position: inside;
+            color: #856404;
+            font-size: 0.95em;
+        }
+        
+        .notes li {
+            margin-bottom: 5px;
+        }
+        
+        /* Calendar Grid */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 1200px) {
+            .calendar-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .month {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            background: white;
+        }
+        
+        .month-header {
+            background: linear-gradient(135deg, #1F4E78 0%, #2E5F8E 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            background: #f8f9fa;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .weekday {
+            padding: 10px 5px;
+            text-align: center;
+            font-weight: bold;
+            color: #495057;
+            font-size: 0.9em;
+        }
+        
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-auto-rows: 95px;
+        }
+        
+        .day {
+            border: 0.5px solid #e9ecef;
+            padding: 4px;
+            position: relative;
+            background: white;
+            overflow: hidden;
+            min-height: 95px;
+        }
+        
+        .day-number {
+            font-weight: bold;
+            color: #495057;
+            font-size: 0.85em;
+            position: absolute;
+            top: 4px;
+            left: 6px;
+        }
+        
+        .day.empty {
+            background: #fafafa;
+        }
+        
+        .clinical-info {
+            margin-top: 22px;
+            padding: 3px;
+            font-size: 0.7em;
+            line-height: 1.3;
+        }
+        
+        .clinic-name {
+            font-weight: bold;
+            color: #1F4E78;
+            display: block;
+            margin-bottom: 2px;
+        }
+        
+        .preceptor-name {
+            color: #666;
+            font-style: italic;
+            display: block;
+            font-size: 0.95em;
+        }
+        
+        /* City-based colors */
+        .barriere {
+            background: #E8F5E9;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .chase {
+            background: #E3F2FD;
+            border-left: 4px solid #2196F3;
+        }
+        
+        /* Preceptor indicators */
+        .rhiannon {
+            border-bottom: 3px solid #FF9800;
+        }
+        
+        .lisa {
+            border-bottom: 3px solid #9C27B0;
+        }
+        
+        .both {
+            border-bottom: 3px solid #FFC107;
+        }
+        
+        /* Special days */
+        .holiday {
+            background: #ffebee !important;
+        }
+        
+        .holiday-text {
+            position: absolute;
+            top: 25px;
+            left: 6px;
+            font-size: 0.7em;
+            color: #c62828;
+            font-weight: bold;
+        }
+        
+        .away {
+            background: repeating-linear-gradient(
+                45deg,
+                #f5f5f5,
+                #f5f5f5 10px,
+                #e0e0e0 10px,
+                #e0e0e0 20px
+            );
+        }
+        
+        .away-text {
+            position: absolute;
+            top: 25px;
+            left: 6px;
+            font-size: 0.65em;
+            color: #666;
+        }
+        
+        /* Summary Section */
+        .summary {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f0f4f8;
+            border-radius: 10px;
+        }
+        
+        .summary h3 {
+            color: #1F4E78;
+            margin-bottom: 15px;
+        }
+        
+        .summary p {
+            font-size: 1.1em;
+            margin: 8px 0;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 10px;
+            }
+            .calendar-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .days {
+                grid-auto-rows: 80px;
+            }
+            .day {
+                min-height: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Clinical Rotation Calendar</h1>
+        <div class="subtitle">NURS 6430 Practicum • January - April 2026 • Thompson Rivers University</div>
+        
+        <div class="legend">
+            <h3>📋 Quick Reference Guide</h3>
+            <div class="legend-grid">
+                <div class="legend-section">
+                    <h4>Cities (left border):</h4>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #E8F5E9; border-left: 4px solid #4CAF50;"></div>
+                        <span>Barriere</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #E3F2FD; border-left: 4px solid #2196F3;"></div>
+                        <span>Chase</span>
+                    </div>
+                </div>
+                <div class="legend-section">
+                    <h4>Preceptors (bottom border):</h4>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: white; border-bottom: 3px solid #FF9800;"></div>
+                        <span>Rhiannon</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: white; border-bottom: 3px solid #9C27B0;"></div>
+                        <span>Lisa</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: white; border-bottom: 3px solid #FFC107;"></div>
+                        <span>Both Present</span>
+                    </div>
+                </div>
+                <div class="legend-section">
+                    <h4>Clinic Abbreviations:</h4>
+                    <div class="legend-item">
+                        <span><strong>Khaya</strong> - Khaya Family Practice (Barriere)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span><strong>Chuchua</strong> - Simpcw Health Program (Barriere)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span><strong>ALIB</strong> - Sexqeltqin Health Centre (Chase)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="addresses">
+            <h3>📍 Clinic Locations</h3>
+            <div class="address-item">
+                <strong>Barriere:</strong>
+                • Khaya Family Practice: 573 Barkley Road, Barriere, BC<br>
+                • Chuchua (Simpcw Health Program): 7555 Dunn Lake Road, Barriere, BC, V0E 1E0
+            </div>
+            <div class="address-item">
+                <strong>Chase:</strong>
+                • Sexqeltqin Health Centre (ALIB - FNIM Site): 6424 Hillcrest, Chase, BC, V0E 1M0
+            </div>
+        </div>
+        
+        <div class="notes">
+            <h3>⚠️ Important Information</h3>
+            <ul>
+                <li><strong>Clinical Hours:</strong> 8:30 AM - 4:30/5:00 PM</li>
+                <li><strong>Rhiannon away:</strong> Feb 8-15 and March 16-25</li>
+                <li><strong>Lisa likely away:</strong> Feb 17-20</li>
+                <li><strong>Both preceptors away:</strong> ~April 8-11 (to be confirmed)</li>
+                <li><strong>Family Day (no clinic):</strong> Monday, February 16</li>
+                <li><strong>EMR Systems:</strong> ARYA for Khaya/Simpcw • Telus CHR for ALIB</li>
+                <li><strong>Note:</strong> Feb 18 with Rhiannon at ALIB needs confirmation</li>
+            </ul>
+        </div>
+        
+        <div class="calendar-grid">
+            <!-- JANUARY 2026 -->
+            <div class="month">
+                <div class="month-header">January 2026</div>
+                <div class="weekdays">
+                    <div class="weekday">Sun</div>
+                    <div class="weekday">Mon</div>
+                    <div class="weekday">Tue</div>
+                    <div class="weekday">Wed</div>
+                    <div class="weekday">Thu</div>
+                    <div class="weekday">Fri</div>
+                    <div class="weekday">Sat</div>
+                </div>
+                <div class="days">
+                    <!-- Week 1 - Jan starts on Thursday -->
+                    <div class="day empty"></div>
+                    <div class="day empty"></div>
+                    <div class="day empty"></div>
+                    <div class="day empty"></div>
+                    <div class="day"><div class="day-number">1</div></div>
+                    <div class="day"><div class="day-number">2</div></div>
+                    <div class="day"><div class="day-number">3</div></div>
+                    <!-- Week 2 -->
+                    <div class="day"><div class="day-number">4</div></div>
+                    <div class="day"><div class="day-number">5</div></div>
+                    <div class="day"><div class="day-number">6</div></div>
+                    <div class="day"><div class="day-number">7</div></div>
+                    <div class="day"><div class="day-number">8</div></div>
+                    <div class="day"><div class="day-number">9</div></div>
+                    <div class="day"><div class="day-number">10</div></div>
+                    <!-- Week 3 -->
+                    <div class="day"><div class="day-number">11</div></div>
+                    <div class="day"><div class="day-number">12</div></div>
+                    <div class="day"><div class="day-number">13</div></div>
+                    <div class="day"><div class="day-number">14</div></div>
+                    <div class="day"><div class="day-number">15</div></div>
+                    <div class="day"><div class="day-number">16</div></div>
+                    <div class="day"><div class="day-number">17</div></div>
+                    <!-- Week 4 - Clinical starts -->
+                    <div class="day"><div class="day-number">18</div></div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">19</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">20</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Chuchua</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day chase both">
+                        <div class="day-number">21</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa, Rhiannon on site</span>
+                        </div>
+                    </div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">22</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">23</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day"><div class="day-number">24</div></div>
+                    <!-- Week 5 -->
+                    <div class="day"><div class="day-number">25</div></div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">26</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">27</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Chuchua/Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">28</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">29</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">30</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day"><div class="day-number">31</div></div>
+                </div>
+            </div>
+            
+            <!-- FEBRUARY 2026 -->
+            <div class="month">
+                <div class="month-header">February 2026</div>
+                <div class="weekdays">
+                    <div class="weekday">Sun</div>
+                    <div class="weekday">Mon</div>
+                    <div class="weekday">Tue</div>
+                    <div class="weekday">Wed</div>
+                    <div class="weekday">Thu</div>
+                    <div class="weekday">Fri</div>
+                    <div class="weekday">Sat</div>
+                </div>
+                <div class="days">
+                    <!-- Week 1 - Feb starts on Sunday -->
+                    <div class="day"><div class="day-number">1</div></div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">2</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">3</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Chuchua/Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">4</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">5</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">6</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day"><div class="day-number">7</div></div>
+                    <!-- Week 2 - Rhiannon away -->
+                    <div class="day away">
+                        <div class="day-number">8</div>
+                        <span class="away-text">Rhiannon away</span>
+                    </div>
+                    <div class="day away">
+                        <div class="day-number">9</div>
+                        <span class="away-text">Rhiannon away</span>
+                    </div>
+                    <div class="day away">
+                        <div class="day-number">10</div>
+                        <span class="away-text">Rhiannon away</span>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">11</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">12</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">13</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day away">
+                        <div class="day-number">14</div>
+                        <span class="away-text">Rhiannon away</span>
+                    </div>
+                    <!-- Week 3 -->
+                    <div class="day away">
+                        <div class="day-number">15</div>
+                        <span class="away-text">Rhiannon away</span>
+                    </div>
+                    <div class="day holiday">
+                        <div class="day-number">16</div>
+                        <span class="holiday-text">Family Day</span>
+                    </div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">17</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Chuchua/Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day chase rhiannon">
+                        <div class="day-number">18</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Rhiannon (confirm)</span>
+                        </div>
+                    </div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">19</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day away">
+                        <div class="day-number">20</div>
+                        <span class="away-text">Lisa likely away</span>
+                    </div>
+                    <div class="day"><div class="day-number">21</div></div>
+                    <!-- Week 4 -->
+                    <div class="day"><div class="day-number">22</div></div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">23</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">24</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Chuchua/Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">25</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">26</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">27</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day"><div class="day-number">28</div></div>
+                </div>
+            </div>
+            
+            <!-- MARCH 2026 -->
+            <div class="month">
+                <div class="month-header">March 2026</div>
+                <div class="weekdays">
+                    <div class="weekday">Sun</div>
+                    <div class="weekday">Mon</div>
+                    <div class="weekday">Tue</div>
+                    <div class="weekday">Wed</div>
+                    <div class="weekday">Thu</div>
+                    <div class="weekday">Fri</div>
+                    <div class="weekday">Sat</div>
+                </div>
+                <div class="days">
+                    <!-- Week 1 - March starts on Sunday -->
+                    <div class="day"><div class="day-number">1</div></div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">2</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">3</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Chuchua/Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">4</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">5</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">6</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day"><div class="day-number">7</div></div>
+                    <!-- Week 2 -->
+                    <div class="day"><div class="day-number">8</div></div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">9</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">10</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Chuchua/Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">11</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">12</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">13</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day"><div class="day-number">14</div></div>
+                    <!-- Week 3 - Rhiannon away -->
+                    <div class="day"><div class="day-number">15</div></div>
+                    <div class="day away">
+                        <div class="day-number">16</div>
+                        <span class="away-text">Rhiannon away</span>
+                    </div>
+                    <div class="day away">
+                        <div class="day-number">17</div>
+                        <span class="away-text">Rhiannon away</span>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">18</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">19</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">20</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day away">
+                        <div class="day-number">21</div>
+                        <span class="away-text">Rhiannon away</span>
+                    </div>
+                    <!-- Week 4 - Rhiannon still away -->
+                    <div class="day away">
+                        <div class="day-number">22</div>
+                        <span class="away-text">Rhiannon away</span>
+                    </div>
+                    <div class="day away">
+                        <div class="day-number">23</div>
+                        <span class="away-text">Rhiannon away</span>
+                    </div>
+                    <div class="day away">
+                        <div class="day-number">24</div>
+                        <span class="away-text">Rhiannon away</span>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">25</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">26</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">27</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day"><div class="day-number">28</div></div>
+                    <!-- Week 5 -->
+                    <div class="day"><div class="day-number">29</div></div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">30</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">31</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Chuchua/Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- APRIL 2026 -->
+            <div class="month">
+                <div class="month-header">April 2026</div>
+                <div class="weekdays">
+                    <div class="weekday">Sun</div>
+                    <div class="weekday">Mon</div>
+                    <div class="weekday">Tue</div>
+                    <div class="weekday">Wed</div>
+                    <div class="weekday">Thu</div>
+                    <div class="weekday">Fri</div>
+                    <div class="weekday">Sat</div>
+                </div>
+                <div class="days">
+                    <!-- Week 1 - April starts on Wednesday -->
+                    <div class="day empty"></div>
+                    <div class="day empty"></div>
+                    <div class="day empty"></div>
+                    <div class="day chase lisa">
+                        <div class="day-number">1</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day barriere rhiannon">
+                        <div class="day-number">2</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">Khaya</span>
+                            <span class="preceptor-name">Rhiannon</span>
+                        </div>
+                    </div>
+                    <div class="day chase lisa">
+                        <div class="day-number">3</div>
+                        <div class="clinical-info">
+                            <span class="clinic-name">ALIB</span>
+                            <span class="preceptor-name">Lisa</span>
+                        </div>
+                    </div>
+                    <div class="day"><div class="day-number">4</div></div>
+                    <!-- Week 2 -->
+                    <div class="day"><div class="day-number">5</div></div>
+                    <div class="day"><div class="day-number">6</div></div>
+                    <div class="day"><div class="day-number">7</div></div>
+                    <div class="day away">
+                        <div class="day-number">8</div>
+                        <span class="away-text">Both away (TBC)</span>
+                    </div>
+                    <div class="day away">
+                        <div class="day-number">9</div>
+                        <span class="away-text">Both away (TBC)</span>
+                    </div>
+                    <div class="day away">
+                        <div class="day-number">10</div>
+                        <span class="away-text">Both away (TBC)</span>
+                    </div>
+                    <div class="day away">
+                        <div class="day-number">11</div>
+                        <span class="away-text">Both away (TBC)</span>
+                    </div>
+                    <!-- Week 3 -->
+                    <div class="day"><div class="day-number">12</div></div>
+                    <div class="day"><div class="day-number">13</div></div>
+                    <div class="day">
+                        <div class="day-number">14</div>
+                        <span style="position: absolute; top: 25px; left: 6px; font-size: 0.7em; font-weight: bold; color: #1F4E78;">Practicum Ends</span>
+                    </div>
+                    <div class="day"><div class="day-number">15</div></div>
+                    <div class="day"><div class="day-number">16</div></div>
+                    <div class="day"><div class="day-number">17</div></div>
+                    <div class="day"><div class="day-number">18</div></div>
+                    <!-- Rest of month -->
+                    <div class="day"><div class="day-number">19</div></div>
+                    <div class="day"><div class="day-number">20</div></div>
+                    <div class="day"><div class="day-number">21</div></div>
+                    <div class="day"><div class="day-number">22</div></div>
+                    <div class="day"><div class="day-number">23</div></div>
+                    <div class="day"><div class="day-number">24</div></div>
+                    <div class="day"><div class="day-number">25</div></div>
+                    <div class="day"><div class="day-number">26</div></div>
+                    <div class="day"><div class="day-number">27</div></div>
+                    <div class="day"><div class="day-number">28</div></div>
+                    <div class="day"><div class="day-number">29</div></div>
+                    <div class="day"><div class="day-number">30</div></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="summary">
+            <h3>Clinical Rotation Summary</h3>
+            <p><strong>Total Clinical Days:</strong> 49</p>
+            <p><strong>Barriere:</strong> 23 days | <strong>Chase:</strong> 26 days</p>
+            <p><strong>With Rhiannon:</strong> 29 days | <strong>With Lisa:</strong> 26 days</p>
+            <p><strong>Duration:</strong> Monday, January 19 - Friday, April 3, 2026</p>
+            <p><strong>Graduation:</strong> May 2026</p>
+        </div>
+    </div>
+</body>
+</html>
